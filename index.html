@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fun Capsule</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: #333;
+      overflow: hidden;
+      position: relative;
+      margin: 0;
+    }
+
+    /* 🌈 Vibrant animated gradient background */
+    body::before {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, #ff6b6b, #feca57, #48dbfb, #1dd1a1, #5f27cd, #ff9ff3);
+      background-size: 600% 600%;
+      z-index: -1;
+      animation: gradientShift 12s ease infinite;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Capsule container */
+    .capsule {
+      width: 240px;
+      height: 110px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      cursor: pointer;
+      z-index: 2;
+      border-radius: 60px;
+      background: #e0e5ec;
+      box-shadow: 8px 8px 16px rgba(0,0,0,0.2),
+                  -8px -8px 16px rgba(255,255,255,0.6);
+      overflow: hidden;
+    }
+
+    .half {
+      width: 120px;
+      height: 110px;
+      border-radius: 55px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: bold;
+      font-size: 1.2rem;
+      color: white;
+      user-select: none;
+      box-shadow: inset 4px 4px 8px rgba(0,0,0,0.2),
+                  inset -4px -4px 8px rgba(255,255,255,0.6);
+    }
+
+    .left {
+      background: #ff6b6b;
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+    .right {
+      background: #4facfe;
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    /* Message card */
+    .card {
+      margin-top: 40px;
+      padding: 25px;
+      border-radius: 25px;
+      background: #e0e5ec;
+      box-shadow: 8px 8px 16px rgba(0,0,0,0.25),
+                  -8px -8px 16px rgba(255,255,255,0.6);
+      font-size: 1.3rem;
+      max-width: 360px;
+      text-align: center;
+      display: none;
+      position: relative;
+      z-index: 5;
+      transform: scale(0.5);
+      opacity: 0;
+    }
+
+    /* Reset button */
+    .reset {
+      margin-top: 20px;
+      padding: 12px 25px;
+      border: none;
+      border-radius: 30px;
+      background: #e0e5ec;
+      box-shadow: 6px 6px 12px rgba(0,0,0,0.25),
+                  -6px -6px 12px rgba(255,255,255,0.6);
+      color: #333;
+      font-weight: bold;
+      cursor: pointer;
+      display: none;
+      transition: all 0.3s ease;
+    }
+    .reset:hover {
+      box-shadow: inset 4px 4px 8px rgba(0,0,0,0.2),
+                  inset -4px -4px 8px rgba(255,255,255,0.7);
+      transform: scale(1.05);
+    }
+
+    /* Animated words */
+    .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(20px);
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="capsule" id="capsule">
+    <div class="half left">💊</div>
+    <div class="half right">Open</div>
+  </div>
+  <div class="card" id="message"></div>
+  <button class="reset" id="reset">✨ Try Again</button>
+
+  <script>
+    const compliments = [
+      "You have a smile that can light up Netflix during buffering.",
+      "Your energy could power a small city!",
+      "You’re cooler than ice cream in December.",
+    ];
+    const roasts = [
+      "You're like a cloud. When you disappear, it’s a beautiful day.",
+      "You bring everyone so much joy… when you leave the room.",
+      "You have something on your face. Oh wait, that's just your face.",
+      "You’re proof that evolution can go in reverse.",
+      "I’d agree with you, but then we’d both be wrong.",
+      "You bring people together… to talk about how annoying you are.",
+      "You're like a mosquito at night: unnecessary, loud, and everyone wants you gone.",
+      "You're living proof that even copy-paste can go wrong.",
+      "Your personality is like a Monday morning: nobody likes it.",
+      "You're the reason shampoo bottles have instructions.",
+      "If laziness were an Olympic sport, you'd still lose — because you wouldn't show up."
+    ];
+    const pickupLines = [
+      "Are you French? Because *Eiffel* for you. ❤️",
+      "Do you have WiFi? Because I’m feeling a strong connection.",
+      "Are you a magician? Every time I look at you, everyone else disappears.",
+    ];
+
+    const capsule = document.getElementById("capsule");
+    const leftHalf = capsule.querySelector(".left");
+    const rightHalf = capsule.querySelector(".right");
+    const messageBox = document.getElementById("message");
+    const resetBtn = document.getElementById("reset");
+
+    capsule.addEventListener("click", () => {
+      gsap.to(leftHalf, { x: -150, rotation: -25, opacity: 0, duration: 1 });
+      gsap.to(rightHalf, { x: 150, rotation: 25, opacity: 0, duration: 1 });
+
+      setTimeout(() => {
+        capsule.style.display = "none";
+
+        const choice = Math.floor(Math.random() * 3);
+        let randomMessage = "";
+        if (choice === 0) {
+          randomMessage = compliments[Math.floor(Math.random() * compliments.length)];
+        } else if (choice === 1) {
+          randomMessage = roasts[Math.floor(Math.random() * roasts.length)];
+        } else {
+          randomMessage = pickupLines[Math.floor(Math.random() * pickupLines.length)];
+        }
+
+        messageBox.innerHTML = "";
+        randomMessage.split(" ").forEach(word => {
+          let span = document.createElement("span");
+          span.textContent = word;
+          span.classList.add("word");
+          messageBox.appendChild(span);
+        });
+
+        messageBox.style.display = "block";
+        gsap.to(messageBox, { scale: 1, opacity: 1, duration: 0.6, ease: "back.out(1.7)" });
+
+        gsap.to(".word", { 
+          opacity: 1, 
+          y: 0, 
+          duration: 0.5, 
+          stagger: 0.1, 
+          ease: "power2.out" 
+        });
+
+        resetBtn.style.display = "inline-block";
+      }, 1000);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      capsule.style.display = "flex";
+      gsap.set(leftHalf, { x: 0, rotation: 0, opacity: 1 });
+      gsap.set(rightHalf, { x: 0, rotation: 0, opacity: 1 });
+
+      gsap.set(messageBox, { scale: 0.5, opacity: 0 });
+      messageBox.style.display = "none";
+      resetBtn.style.display = "none";
+    });
+  </script>
+</body>
+</html>
